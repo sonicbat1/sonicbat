@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SONICBAT — Studio Audio Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css?v=2.0" />
+  <script src="https://unpkg.com/wavesurfer.js@7"></script>
+</head>
+<body>
+
+  <!-- ===================== YENİ ANİMASYONLU GİRİŞ & TANITIM ===================== -->
+  <div id="authOverlay" class="landing-auth pro-auth">
+    <div class="landing-left pro-left">
+      <canvas id="authProCanvas" class="bg-canvas pro-canvas"></canvas>
+      <div class="ambient-beam"></div>
+
+      <div class="landing-content">
+        <div class="landing-top">
+          <div class="wordmark">
+            <span class="signal-dot"></span>
+            <span>SONICBAT</span>
+            <span class="tag-pill">STUDIO 2.0</span>
+          </div>
+          <div class="lang-switch">
+            <button class="lang-btn" data-lang="tr">TR</button>
+            <button class="lang-btn" data-lang="en">EN</button>
+          </div>
+        </div>
+
+        <div class="hero-block pro-hero">
+          <div class="eyebrow" data-i18n="heroEyebrow">38 ARAÇLIK SINIRSIZ PRODÜKSİYON AĞI</div>
+          <h1 class="hero-gradient" data-i18n="heroTitle">Tunebat sadece başlangıçtı. Bütün stüdyo burada.</h1>
+          <p data-i18n="heroSub">Günlük yükleme sınırı, reklam ve ücretli duvar yok. Analiz et, akorları MIDI'ye dök, video/ses hızlandır, mastering yap ve arkadaşlarınla DM'leş.</p>
+
+          <!-- Canlı Stüdyo Telemetri Rozetleri -->
+          <div class="telemetry-pills">
+            <span class="t-pill"><i class="t-dot ok"></i>48kHz Local DSP</span>
+            <span class="t-pill"><i class="t-dot amber"></i>YIN Pitch Engine</span>
+            <span class="t-pill"><i class="t-dot ok"></i>0.25x–4x Video</span>
+            <span class="t-pill"><i class="t-dot amber"></i>Live DM & MIDI</span>
+          </div>
+        </div>
+
+        <div class="compare-mini pro-compare">
+          <div class="compare-head">
+            <span data-i18n="cmpTitle">TUNEBAT VE DİĞERLERİNDEN FARKI</span>
+            <span class="mono ok-text" data-i18n="cmpBadge">100% LİMİTSİZ</span>
+          </div>
+          <div class="compare-rows">
+            <div class="cmp-row head">
+              <span data-i18n="cmpFeat">Özellik</span>
+              <span>Tunebat</span>
+              <span class="accent">SonicBat</span>
+            </div>
+            <div class="cmp-row"><span data-i18n="cmp1">Toplu Analiz & Oto-İsimlendirme</span><span class="dim" data-i18n="cmpNone">Yok</span><span class="ok-text" data-i18n="cmpUnlim">✓ Sınırsız</span></div>
+            <div class="cmp-row"><span data-i18n="cmp2">Akor, Yapı Algılama & MIDI (.mid)</span><span class="dim" data-i18n="cmpNone">Yok</span><span class="ok-text" data-i18n="cmpOneClick">✓ Tek Tık</span></div>
+            <div class="cmp-row"><span data-i18n="cmp3">Auto-Master, Video 0.25x–4x & Kesici</span><span class="dim" data-i18n="cmpPaid">Ücretli / Kısıtlı</span><span class="ok-text" data-i18n="cmpBuiltIn">✓ Dahili</span></div>
+            <div class="cmp-row"><span data-i18n="cmp4">Canlı Tuner, Arkadaşlık & DM</span><span class="dim" data-i18n="cmpNone">Yok</span><span class="ok-text" data-i18n="cmpLive">✓ Canlı</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="landing-right pro-right" id="authSpotlightArea">
+      <div class="auth-panel auth-card-pro" id="authCard">
+        <div class="auth-card-shine"></div>
+
+        <div class="auth-status-bar">
+          <span class="live-chip"><span class="signal-dot sm"></span> SERVER ONLINE</span>
+          <span class="mono muted">AES / PBKDF2</span>
+        </div>
+
+        <div class="auth-header-text">
+          <h2 id="authHeading" data-i18n="welcomeBack">Stüdyoya Dön</h2>
+          <p id="authSubtext" data-i18n="authSubLogin">Hesabınla giriş yap ve projelerine devam et.</p>
+        </div>
+
+        <div class="segmented-tabs">
+          <div id="tabSlider" class="tab-slider"></div>
+          <button id="tabLogin" type="button" class="seg-btn active" data-i18n="login">Giriş Yap</button>
+          <button id="tabRegister" type="button" class="seg-btn" data-i18n="register">Kayıt Ol</button>
+        </div>
+
+        <form id="authForm" class="auth-form">
+          <div class="field">
+            <label for="authUser" data-i18n="username">Kullanıcı Adı</label>
+            <input id="authUser" type="text" required minlength="3" autocomplete="username" data-i18n-placeholder="userPlaceholder" placeholder="ornek_prod" />
+          </div>
+
+          <div class="field">
+            <label for="authPass" data-i18n="password">Şifre</label>
+            <div class="pass-wrap">
+              <input id="authPass" type="password" required minlength="6" autocomplete="current-password" placeholder="••••••••" />
+              <button type="button" id="togglePassBtn" class="pass-eye" tabindex="-1">◉</button>
+            </div>
+          </div>
+
+          <div id="registerExtras" class="register-extras" hidden>
+            <div class="field-row">
+              <div class="field">
+                <label for="authDaw">DAW</label>
+                <select id="authDaw">
+                  <option>FL Studio</option>
+                  <option>Ableton Live</option>
+                  <option>Logic Pro</option>
+                  <option>Cubase</option>
+                  <option>Studio One</option>
+                  <option value="Other" data-i18n="other">Diğer</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="authRole" data-i18n="role">Rol</label>
+                <select id="authRole">
+                  <option value="Producer" data-i18n="roleProducer">Prodüktör</option>
+                  <option value="Beatmaker">Beatmaker</option>
+                  <option value="Vocalist" data-i18n="roleVocalist">Vokalist</option>
+                  <option value="DJ">DJ</option>
+                  <option value="Mix / Mastering">Mix / Mastering</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="authError" class="error-text"></div>
+
+          <button id="authSubmit" type="submit" class="btn-cta pro-cta">
+            <span id="authSubmitLabel" data-i18n="login">Giriş Yap</span>
+            <span class="arrow">→</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SOL ÜST 3 ÇİZGİ MENÜ ÇEKMECESİ ===================== -->
+  <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+  <aside id="menuDrawer" class="drawer">
+    <div class="drawer-head">
+      <span data-i18n="menuTitle">STÜDYO MENÜSÜ</span>
+      <button id="closeDrawerBtn" class="icon-btn">✕</button>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-label" data-i18n="account">HESAP & PROFİL</div>
+      <div class="profile-box">
+        <div class="profile-row">
+          <div id="drawerAvatar" class="avatar-slot lg"></div>
+          <div style="min-width:0;"><div id="drawerUser" class="profile-name">--</div><div id="drawerMeta" class="profile-meta">--</div></div>
+        </div>
+        <div class="profile-actions">
+          <button id="changeAvatarBtn" class="btn-ghost btn-xs" data-i18n="changePhoto">Fotoğraf Değiştir</button>
+          <button id="logoutBtn" class="btn-ghost btn-xs danger-btn" data-i18n="logout">Çıkış</button>
+          <input id="avatarInput" type="file" accept="image/*" hidden />
+        </div>
+      </div>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-label" data-i18n="language">DİL / LANGUAGE</div>
+      <div class="lang-switch full">
+        <button class="lang-btn" data-lang="tr">Türkçe (TR)</button>
+        <button class="lang-btn" data-lang="en">English (EN)</button>
+      </div>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-label" data-i18n="metronome">METRONOM & SENKRON GECİKME</div>
+      <div class="metro-row">
+        <input id="metroBpm" type="number" min="40" max="240" value="120" />
+        <button id="metroToggleBtn" class="btn-solid btn-xs" data-i18n="start">Başlat</button>
+      </div>
+      <div class="delay-grid" style="margin-top:6px;">
+        <div><span>1/4</span><b id="d4">--</b></div>
+        <div><span>1/8</span><b id="d8">--</b></div>
+        <div><span>1/8D</span><b id="d8d">--</b></div>
+        <div><span>1/16</span><b id="d16">--</b></div>
+      </div>
+    </div>
+    <div class="drawer-section" style="flex:1; overflow-y:auto;">
+      <div class="drawer-label" data-i18n="history">SON ANALİZLER</div>
+      <div id="historyList" class="history-list"></div>
+    </div>
+  </aside>
+
+  <!-- ===================== ANA UYGULAMA ===================== -->
+  <div class="shell">
+    <aside class="nav-rail">
+      <div class="brand">
+        <button id="hamburgerBtn" class="hamburger-btn" aria-label="Menu"><span></span><span></span><span></span></button>
+        <span class="brand-name">SONICBAT</span>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="analyze">
+          <svg viewBox="0 0 24 24"><path d="M3 12h3l2-6 4 12 3-8 2 2h4"/></svg>
+          <span data-i18n="navAnalyze">Analiz</span>
+        </button>
+        <button class="nav-item" data-view="studio">
+          <svg viewBox="0 0 24 24"><path d="M4 14h4v6H4zM10 8h4v12h-4zM16 4h4v16h-4z"/></svg>
+          <span data-i18n="navStudio">Stüdyo & FX</span>
+        </button>
+        <button class="nav-item" data-view="lab">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12a3 3 0 1 1-3-3h3V3l7 2v8"/></svg>
+          <span data-i18n="navLab">Araçlar & Lab</span>
+        </button>
+        <button class="nav-item" data-view="about">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M12 12v4"/></svg>
+          <span data-i18n="navAbout">vs Tunebat</span>
+        </button>
+      </nav>
+
+      <div class="nav-footer">
+        <button id="sidebarProfileBtn" class="sidebar-profile">
+          <div id="sidebarAvatar" class="avatar-slot sm"></div>
+          <div class="sp-text"><div id="sidebarUser" class="sp-name">--</div><div id="sidebarRole" class="sp-sub">--</div></div>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Orta Çalışma Alanı -->
+    <main class="stage">
+      <header class="transport">
+        <div class="track-meta">
+          <div id="trackName" class="track-title" data-i18n="noFile">Dosya yüklenmedi</div>
+          <div id="trackSub" class="track-sub" data-i18n="dropHint">MP3, WAV, FLAC sürükleyip bırak veya seç</div>
+        </div>
+        <div class="transport-actions">
+          <span id="timecode" class="timecode">00:00.0</span>
+          <select id="practiceRate" class="clean-select xs" title="Oynatma Hızı">
+            <option value="0.25">0.25x</option>
+            <option value="0.5">0.5x</option>
+            <option value="0.75">0.75x</option>
+            <option value="1" selected>1.0x</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2">2.0x</option>
+            <option value="3">3.0x</option>
+            <option value="4">4.0x</option>
+          </select>
+          <button id="playBtn" class="btn-solid" disabled data-i18n="play">Oynat</button>
+          <button id="tapBtn" class="btn-ghost" data-i18n="tapTempo">Ritim Tut</button>
+          <button id="openFileBtn" class="btn-ghost" data-i18n="selectFile">Dosya Seç</button>
+          <input type="file" id="fileInput" accept="audio/*" hidden />
+        </div>
+      </header>
+
+      <!-- 1. ANALİZ -->
+      <section id="view-analyze" class="view active">
+        <div id="quickGuide" class="guide-strip">
+          <div class="guide-step"><b>01</b><span data-i18n="step1">Şarkı veya sample bırak</span></div>
+          <div class="guide-step"><b>02</b><span data-i18n="step2">BPM, Ton, Akor & MIDI al</span></div>
+          <div class="guide-step"><b>03</b><span data-i18n="step3">Video/ses hızlandır veya DM at</span></div>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric"><span class="m-label" data-i18n="lblTempo">TEMPO</span><div class="m-value" id="bpmVal">--</div><span class="m-sub" id="barSub">BPM</span></div>
+          <div class="metric"><span class="m-label" data-i18n="lblKey">TON (KEY)</span><div class="m-value" id="keyVal">--</div><span class="m-sub" id="scaleText" data-i18n="scaleNotes">Gam notaları</span></div>
+          <div class="metric"><span class="m-label">CAMELOT</span><div class="m-value accent" id="camelotVal">--</div><span class="m-sub" id="compatVal">--</span></div>
+          <div class="metric"><span class="m-label" data-i18n="lblLoudness">SES ŞİDDETİ</span><div class="m-value" id="lufsVal">--</div><span class="m-sub" id="peakVal">--</span></div>
+        </div>
+
+        <div id="dropZone" class="panel wave-panel">
+          <div class="panel-head">
+            <span data-i18n="waveform">DALGA FORMU & BÖLÜMLER</span>
+            <div class="preset-row">
+              <span id="streamingBadge" class="stream-badge" hidden>--</span>
+              <button id="exportCardBtn" type="button" class="btn-ghost btn-xs" disabled data-i18n="exportCard">Kart PNG</button>
+              <span id="statusMsg" class="status-text" data-i18n="ready">Hazır</span>
+            </div>
+          </div>
+          <div id="sectionsStrip" class="sections-strip" hidden></div>
+          <div id="waveEmpty" class="wave-empty">
+            <span class="wave-empty-title" data-i18n="dropCta">Ses dosyasını buraya sürükle veya tıkla</span>
+            <span class="wave-empty-sub">WAV • MP3 • FLAC • OGG</span>
+          </div>
+          <div id="waveform"></div>
+        </div>
+
+        <div class="sub-tabs" data-group="analyze">
+          <button class="sub-tab active" data-sub="an-overview" data-i18n="subOverview">Özet & Miks</button>
+          <button class="sub-tab" data-sub="an-chords" data-i18n="subChords">Akor & MIDI</button>
+          <button class="sub-tab" data-sub="an-wheel" data-i18n="subWheel">Spektrum & Gam</button>
+          <button class="sub-tab" data-sub="an-slicer" data-i18n="subSlicer">Kesici & Loop</button>
+        </div>
+
+        <div id="an-overview" class="sub-pane active">
+          <div class="dual-strip">
+            <div class="panel">
+              <div class="panel-head"><span data-i18n="moodProfile">MÜZİKAL PROFİL</span><span id="stereoInfo" class="muted">--</span></div>
+              <div class="bars-grid">
+                <div class="bar-item"><div class="bar-lbl"><span data-i18n="mEnergy">Enerji</span><b id="vEnergy">--</b></div><div class="bar-track"><div id="bEnergy" class="bar-fill"></div></div></div>
+                <div class="bar-item"><div class="bar-lbl"><span data-i18n="mDance">Dans</span><b id="vDance">--</b></div><div class="bar-track"><div id="bDance" class="bar-fill"></div></div></div>
+                <div class="bar-item"><div class="bar-lbl"><span data-i18n="mValence">Pozitiflik</span><b id="vValence">--</b></div><div class="bar-track"><div id="bValence" class="bar-fill"></div></div></div>
+                <div class="bar-item"><div class="bar-lbl"><span data-i18n="mBright">Parlaklık</span><b id="vBright">--</b></div><div class="bar-track"><div id="bBright" class="bar-fill"></div></div></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><span data-i18n="mixBalance">4-BANT MİKS & YAYIN CEZASI</span><span id="mixTip" class="muted">--</span></div>
+              <div class="bars-grid">
+                <div class="bar-item"><div class="bar-lbl"><span>Sub (20-60Hz)</span><b id="vSub">--</b></div><div class="bar-track"><div id="bSub" class="bar-fill accent-fill"></div></div></div>
+                <div class="bar-item"><div class="bar-lbl"><span>Bass (60-250Hz)</span><b id="vBass">--</b></div><div class="bar-track"><div id="bBass" class="bar-fill accent-fill"></div></div></div>
+                <div class="bar-item"><div class="bar-lbl"><span>Mid (250-4kHz)</span><b id="vMid">--</b></div><div class="bar-track"><div id="bMid" class="bar-fill accent-fill"></div></div></div>
+                <div class="bar-item"><div class="bar-lbl"><span>High (4kHz+)</span><b id="vHigh">--</b></div><div class="bar-track"><div id="bHigh" class="bar-fill accent-fill"></div></div></div>
+              </div>
+              <div class="penalty-row" id="penaltyRow">
+                <span>Spotify: <b id="penSpot">--</b></span>
+                <span>YouTube: <b id="penYt">--</b></span>
+                <span>Apple Music: <b id="penApple">--</b></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="an-chords" class="sub-pane">
+          <div class="panel">
+            <div class="panel-head">
+              <span data-i18n="chordTimeline">TESPİT EDİLEN AKORLAR (Tıklayarak o saniyeye git)</span>
+              <div class="preset-row">
+                <button id="previewDetectedChordsBtn" type="button" class="btn-ghost btn-xs" data-i18n="playProg">Dinle</button>
+                <button id="exportMidiBtn" type="button" class="btn-solid btn-xs" disabled data-i18n="exportMidi">MIDI (.mid) İndir</button>
+              </div>
+            </div>
+            <p class="helper-text" style="margin-bottom:10px;" data-i18n="midiHint">İndirdiğin .mid dosyasını doğrudan FL Studio veya Ableton Piano Roll ekranına sürükleyebilirsin.</p>
+            <div id="chordStrip" class="chord-strip"><span class="muted">--</span></div>
+          </div>
+        </div>
+
+        <div id="an-wheel" class="sub-pane">
+          <div class="tools-grid">
+            <div class="panel">
+              <div class="panel-head"><span data-i18n="freqSpectrum">FREKANS SPEKTRUMU</span><span class="muted">20Hz – 20kHz</span></div>
+              <canvas id="spectrumCanvas" height="145"></canvas>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><span data-i18n="camelotWheel">CAMELOT ARMONİ ÇARKI</span><span id="wheelInfo" class="muted">--</span></div>
+              <div id="camelotWheel" class="wheel-wrap"></div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:12px;">
+            <div class="panel-head"><span data-i18n="scaleKeyboard">GAM KLAVİYESİ (Tıklayarak çal)</span><span id="pianoKeyLabel" class="muted">--</span></div>
+            <div id="pianoKeyboard" class="piano"></div>
+          </div>
+        </div>
+
+        <div id="an-slicer" class="sub-pane">
+          <div class="panel">
+            <div class="panel-head"><span data-i18n="loopCut">A-B LOOP & SAMPLE KESİCİ</span></div>
+            <div class="trim-bar" style="border-top:none; margin-top:0; padding-top:0;">
+              <label><span data-i18n="startSec">Başlangıç (sn)</span><input id="trimStart" type="number" step="0.5" min="0" value="0" /></label>
+              <label><span data-i18n="endSec">Bitiş (sn)</span><input id="trimEnd" type="number" step="0.5" min="1" value="10" /></label>
+              <button id="toggleLoopBtn" type="button" class="btn-ghost btn-xs" data-i18n="loopOff">Loop: Kapalı</button>
+              <button id="trimExportBtn" type="button" class="btn-solid btn-xs" disabled data-i18n="cutDownload">Kes & WAV İndir</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. STÜDYO & FX -->
+      <section id="view-studio" class="view">
+        <div class="sub-tabs" data-group="studio">
+          <button class="sub-tab active" data-sub="st-master" data-i18n="subMaster">Mastering & EQ</button>
+          <button class="sub-tab" data-sub="st-changer" data-i18n="subChanger">Ton & Hız (Slowed)</button>
+          <button class="sub-tab" data-sub="st-video" data-i18n="subVideo">Video & Hız (0.25x–4x)</button>
+          <button class="sub-tab" data-sub="st-stems" data-i18n="subStems">Kanal Ayırıcı</button>
+          <button class="sub-tab" data-sub="st-batch" data-i18n="subBatch">Toplu Analiz</button>
+        </div>
+
+        <div id="st-master" class="sub-pane active">
+          <div class="panel">
+            <div class="panel-head"><span data-i18n="masterTitle">OTOMATİK MASTERING, FX & FORMAT DÖNÜŞTÜRÜCÜ</span><span id="masterStatus" class="status-text"></span></div>
+            <div class="sliders-grid">
+              <div class="slider-item">
+                <div class="slider-head"><label data-i18n="masterPreset">Mastering Profili</label></div>
+                <select id="masterPreset" class="clean-select">
+                  <option value="spotify">Spotify / Streaming (-14 dB)</option>
+                  <option value="club">Club / DJ Loud (-8.5 dB)</option>
+                  <option value="vocal" data-i18n="optVocal">Vokal Netliği (85Hz HP + Tiz)</option>
+                  <option value="warm" data-i18n="optWarm">Sıcak Analog (+Bas)</option>
+                  <option value="custom" data-i18n="optCustom">Özel (Sadece EQ)</option>
+                </select>
+              </div>
+              <div class="slider-item">
+                <div class="slider-head"><label data-i18n="outFormat">Çıktı Formatı</label></div>
+                <select id="masterFormat" class="clean-select"><option value="wav">WAV (Lossless)</option><option value="flac">FLAC (Lossless)</option><option value="ogg">OGG (Compact)</option></select>
+              </div>
+              <div class="slider-item"><div class="slider-head"><label data-i18n="eqBass">Bas EQ (dB)</label><span id="bassReadout" class="mono">0 dB</span></div><input id="bassRange" type="range" min="-6" max="6" step="0.5" value="0" /></div>
+              <div class="slider-item"><div class="slider-head"><label data-i18n="eqHigh">Tiz EQ (dB)</label><span id="highReadout" class="mono">0 dB</span></div><input id="highRange" type="range" min="-6" max="6" step="0.5" value="0" /></div>
+              <div class="fx-checks">
+                <label><input type="checkbox" id="fxTrimSilence" /> <span data-i18n="fxTrim">Sessizlikleri Kırp</span></label>
+                <label><input type="checkbox" id="fxReverse" /> <span data-i18n="fxRev">Ters Çevir (Reverse)</span></label>
+                <label><input type="checkbox" id="fx8D" /> <span>8D Audio Panning</span></label>
+              </div>
+            </div>
+            <div class="process-actions"><button id="runMasterBtn" class="btn-solid" disabled data-i18n="applyMaster">Master & FX Uygula</button></div>
+            <div id="masterResult" class="processed-box" hidden><audio id="masterAudio" controls></audio><a id="downloadMaster" class="btn-ghost" download data-i18n="download">İndir</a></div>
+          </div>
+        </div>
+
+        <div id="st-changer" class="sub-pane">
+          <div class="panel">
+            <div class="panel-head">
+              <span data-i18n="changerTitle">TON & TEMPO İŞLEMCİSİ</span>
+              <div class="preset-row">
+                <button class="btn-ghost btn-xs" data-preset="slowed">Slowed + Reverb</button>
+                <button class="btn-ghost btn-xs" data-preset="spedup">Sped Up</button>
+                <button class="btn-ghost btn-xs" data-preset="reset" data-i18n="reset">Sıfırla</button>
+              </div>
+            </div>
+            <div class="sliders-grid">
+              <div class="slider-item"><div class="slider-head"><label data-i18n="pitchShift">Ton Kaydırma (Yarım Ses)</label><span id="pitchReadout" class="mono">0 st</span></div><input id="pitchRange" type="range" min="-12" max="12" step="1" value="0" /></div>
+              <div class="slider-item"><div class="slider-head"><label data-i18n="tempoSpeed">Tempo / Hız</label><span id="speedReadout" class="mono">1.00x</span></div><input id="speedRange" type="range" min="0.65" max="1.45" step="0.05" value="1.00" /></div>
+              <div class="fx-checks"><label><input type="checkbox" id="reverbCheck" /> <span data-i18n="addReverb">Salon Yankısı (Reverb) Ekle</span></label></div>
+            </div>
+            <div class="process-actions"><button id="processBtn" class="btn-solid" disabled data-i18n="processPreview">İşle ve Önizle</button><span id="processStatus" class="status-text"></span></div>
+            <div id="processedResult" class="processed-box" hidden><audio id="processedAudio" controls></audio><a id="downloadProcessed" class="btn-ghost" download data-i18n="downloadWav">WAV İndir</a></div>
+          </div>
+        </div>
+
+        <div id="st-video" class="sub-pane">
+          <div class="panel">
+            <div class="panel-head">
+              <span data-i18n="videoTitle">VİDEO HIZLANDIRICI (0.25x – 4.0x) & SES ÇIKARICI</span>
+              <div class="preset-row">
+                <button id="videoSelectBtn" class="btn-solid btn-xs" data-i18n="selectVideo">Video Seç (MP4/WebM)</button>
+                <input id="videoInput" type="file" accept="video/*" hidden />
+              </div>
+            </div>
+            <div id="videoEmpty" class="wave-empty" style="height:120px; cursor:pointer;">
+              <span class="wave-empty-title" data-i18n="videoDrop">Video dosyasını seç (MP4, WebM, MOV)</span>
+              <span class="wave-empty-sub">0.25x • 0.5x • 1x • 2x • 3x • 4x</span>
+            </div>
+            <video id="videoPlayer" controls hidden style="width:100%; max-height:270px; border-radius:8px; background:#000;"></video>
+            <div class="speed-pills">
+              <button type="button" class="speed-pill" data-vspeed="0.25">0.25x</button>
+              <button type="button" class="speed-pill" data-vspeed="0.5">0.5x</button>
+              <button type="button" class="speed-pill" data-vspeed="0.75">0.75x</button>
+              <button type="button" class="speed-pill active" data-vspeed="1">1x</button>
+              <button type="button" class="speed-pill" data-vspeed="1.5">1.5x</button>
+              <button type="button" class="speed-pill" data-vspeed="2">2x</button>
+              <button type="button" class="speed-pill" data-vspeed="3">3x</button>
+              <button type="button" class="speed-pill" data-vspeed="4">4x</button>
+            </div>
+            <div class="sliders-grid" style="margin-top:10px;">
+              <div class="slider-item">
+                <div class="slider-head"><label data-i18n="customSpeed">Hassas Hız</label><span id="videoSpeedVal" class="mono accent">1.00x</span></div>
+                <input id="videoSpeedSlider" type="range" min="0.25" max="4" step="0.05" value="1" />
+              </div>
+              <div class="slider-item" style="justify-content:center;">
+                <label style="color:var(--text-dim);"><input type="checkbox" id="videoKeepPitch" checked /> <span data-i18n="keepPitch">Ses Tonunu Koru (Pitch)</span></label>
+              </div>
+            </div>
+            <div class="process-actions" style="flex-wrap:wrap;">
+              <button id="exportVideoBtn" class="btn-solid btn-xs" disabled data-i18n="exportVideo">Hızlandırılmış MP4 İndir</button>
+              <button id="extractVideoAudioBtn" class="btn-ghost btn-xs" disabled data-i18n="extractWav">Sesi WAV Çıkar</button>
+              <button id="sendVideoToAnalyzerBtn" class="btn-ghost btn-xs" disabled data-i18n="sendToAnalyzer">Analizöre Gönder</button>
+              <span id="videoStatus" class="status-text"></span>
+            </div>
+            <div id="videoOutBox" class="processed-box" hidden>
+              <span class="mono" style="font-size:11px; flex:1;" id="videoOutName">--</span>
+              <a id="downloadVideoLink" class="btn-solid btn-xs" download data-i18n="download">İndir</a>
+            </div>
+          </div>
+        </div>
+
+        <div id="st-stems" class="sub-pane">
+          <div class="panel">
+            <div class="panel-head"><span data-i18n="stemTitle">4 KANALLI YAPAY ZEKA KANAL AYIRICI (DEMUCS)</span><button id="runStemsBtn" class="btn-solid" disabled data-i18n="splitStems">Kanalları Ayır</button></div>
+            <p class="helper-text" data-i18n="stemsDesc">Yüklü parçayı Vokal, Davul, Bas ve Diğerleri olarak 4 ayrı kanala böler.</p>
+            <div id="stemStatus" class="status-text" style="margin-top:8px;"></div>
+            <div id="stemsList" class="stems-list"></div>
+          </div>
+        </div>
+
+        <div id="st-batch" class="sub-pane">
+          <div class="panel">
+            <div class="panel-head">
+              <span data-i18n="batchTitle">TOPLU ANALİZ & OTOMATİK İSİMLENDİRME</span>
+              <div class="preset-row"><button id="batchSelectBtn" class="btn-solid btn-xs" data-i18n="batchSelect">Dosyaları Seç</button><button id="batchCsvBtn" class="btn-ghost btn-xs" disabled>CSV</button><input id="batchInput" type="file" accept="audio/*" multiple hidden /></div>
+            </div>
+            <p class="helper-text" data-i18n="batchDesc">Birden fazla sample veya beat seçerek hepsinin BPM, Ton ve Camelot değerini tek seferde çıkar.</p>
+            <div id="batchStatus" class="status-text" style="margin-top:8px;"></div>
+            <table class="data-table" id="batchTable" hidden><thead><tr><th data-i18n="colFile">Dosya</th><th>BPM</th><th data-i18n="colKey">Ton</th><th>Camelot</th><th data-i18n="colSuggested">Önerilen Ad</th></tr></thead><tbody id="batchBody"></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ARAÇLAR & LAB -->
+      <section id="view-lab" class="view">
+        <div class="sub-tabs" data-group="lab">
+          <button class="sub-tab active" data-sub="lb-tuner" data-i18n="subTuner">Canlı Tuner & Kayıt</button>
+          <button class="sub-tab" data-sub="lb-chords" data-i18n="subChordGen">Akor Üretici</button>
+          <button class="sub-tab" data-sub="lb-808" data-i18n="sub808">808 & Sub Test</button>
+          <button class="sub-tab" data-sub="lb-mashup" data-i18n="subMashup">Mashup Lab</button>
+        </div>
+
+        <div id="lb-tuner" class="sub-pane active">
+          <div class="tools-grid">
+            <div class="panel">
+              <div class="panel-head">
+                <span data-i18n="tunerTitle">CANLI YIN AKORT CİHAZI (TUNER)</span>
+                <button id="micTunerBtn" class="btn-solid btn-xs" data-i18n="startMic">Mikrofonu Aç</button>
+              </div>
+              <select id="micSelect" class="clean-select xs" style="width:100%; margin-bottom:8px;">
+                <option value="" data-i18n="defaultMic">Varsayılan Mikrofon</option>
+              </select>
+              <div class="tuner-display">
+                <div id="tunerNote" class="tuner-note">--</div>
+                <div id="tunerFreq" class="muted">0.0 Hz • 0¢</div>
+                <div class="cents-track"><div class="cents-center"></div><div id="centsNeedle" class="cents-needle"></div></div>
+                <canvas id="micScopeCanvas" height="44" style="width:100%; border-radius:6px; background:#08090c; border:1px solid var(--border);"></canvas>
+                <div class="vu-wrap"><span class="muted">MIC IN</span><div class="vu-track"><div id="micVuFill" class="vu-fill"></div></div></div>
+              </div>
+              <div id="micError" class="error-text" style="margin-top:6px;"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <span data-i18n="recTitle">MELODİ / FİKİR KAYDEDİCİ (WAV)</span>
+                <button id="recToggleBtn" class="btn-solid btn-xs" data-i18n="startRec">Kayıt Başlat</button>
+              </div>
+              <p class="helper-text" style="margin-bottom:10px;" data-i18n="recDesc">Mikrofona melodi mırıldan veya enstrüman çal; gerçek WAV olarak kaydet ve tek tıkla analiz et.</p>
+              <div id="recResult" hidden class="rec-box">
+                <audio id="recAudio" controls style="width:100%; height:34px;"></audio>
+                <div class="preset-row" style="margin-top:8px;">
+                  <button id="analyzeRecBtn" class="btn-solid btn-xs" data-i18n="analyzeRec">Analizöre Gönder</button>
+                  <a id="downloadRecBtn" class="btn-ghost btn-xs" download="sonicbat_mic.wav" data-i18n="download">İndir</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="lb-chords" class="sub-pane">
+          <div class="panel">
+            <div class="panel-head">
+              <span data-i18n="chordGenTitle">AKOR DİZİLİMİ ÜRETİCİ & MIDI</span>
+              <div class="preset-row">
+                <select id="genRoot" class="clean-select xs"><option>C</option><option>C#</option><option>D</option><option>D#</option><option>E</option><option>F</option><option>F#</option><option>G</option><option>G#</option><option>A</option><option>A#</option><option>B</option></select>
+                <select id="genStyle" class="clean-select xs">
+                  <option value="pop">Pop (I-V-vi-IV)</option>
+                  <option value="trap">Trap Dark (i-VI-III-VII)</option>
+                  <option value="drill">Drill Tension (i-VII-VI-V)</option>
+                  <option value="lofi">Lo-Fi Emotional (i-iv-VII-III)</option>
+                  <option value="edm">EDM Anthem (vi-IV-I-V)</option>
+                  <option value="rnb">R&B Smooth (ii-V-I-vi)</option>
+                </select>
+                <button id="playProgBtn" class="btn-solid btn-xs" data-i18n="playProg">Dinle</button>
+                <button id="playArpBtn" class="btn-ghost btn-xs" data-i18n="playArp">Arpej</button>
+                <button id="exportProgMidiBtn" class="btn-ghost btn-xs">MIDI (.mid)</button>
+              </div>
+            </div>
+            <div id="genProgStrip" class="chord-strip"></div>
+          </div>
+        </div>
+
+        <div id="lb-808" class="sub-pane">
+          <div class="panel">
+            <div class="panel-head"><span data-i18n="calc808Title">808 / KİCK AKORT & CANLI SUB-BAS TESTİ (Tıkla & Dinle)</span></div>
+            <div class="tuner-row">
+              <label><span data-i18n="fromKey">Sample Tonu</span><select id="tuneFrom" class="clean-select xs"></select></label>
+              <label><span data-i18n="toKey">Şarkı Tonu</span><select id="tuneTo" class="clean-select xs"></select></label>
+              <div id="tuneShiftOut" class="mono accent" style="font-size:16px; align-self:end; padding-bottom:5px;">0 st</div>
+            </div>
+            <div id="subFreqGrid" class="sub-freq-grid"></div>
+          </div>
+        </div>
+
+        <div id="lb-mashup" class="sub-pane">
+          <div class="panel">
+            <div class="panel-head">
+              <span data-i18n="mashupTitle">MASHUP & ARMONİ UYUM LABORATUVARI</span>
+              <div class="preset-row">
+                <button id="syncBpmBtn" class="btn-ghost btn-xs" disabled data-i18n="syncBpm">BPM Eşitle (B → A)</button>
+                <span id="mashupScore" class="mono accent">--</span>
+              </div>
+            </div>
+            <div class="mashup-grid">
+              <div class="deck-box">
+                <div class="deck-head"><strong data-i18n="deckA">KANAL A</strong><button id="loadDeckABtn" class="btn-ghost btn-xs" data-i18n="selectFile">Dosya Seç</button><input id="deckAInput" type="file" accept="audio/*" hidden /></div>
+                <div id="deckAInfo" class="deck-info">--</div>
+                <audio id="deckAAudio" controls style="width:100%; height:32px;"></audio>
+              </div>
+              <div class="deck-box">
+                <div class="deck-head"><strong data-i18n="deckB">KANAL B</strong><button id="loadDeckBBtn" class="btn-ghost btn-xs" data-i18n="selectFile">Dosya Seç</button><input id="deckBInput" type="file" accept="audio/*" hidden /></div>
+                <div id="deckBInfo" class="deck-info">--</div>
+                <audio id="deckBAudio" controls style="width:100%; height:32px;"></audio>
+              </div>
+            </div>
+            <div class="crossfader-box">
+              <div class="slider-head"><span data-i18n="deckA">KANAL A</span><span data-i18n="crossfader">GEÇİŞ (CROSSFADER)</span><span data-i18n="deckB">KANAL B</span></div>
+              <input id="crossfader" type="range" min="0" max="1" step="0.01" value="0.5" />
+              <div class="process-actions"><button id="mashupPlayBoth" class="btn-solid btn-xs" data-i18n="playBoth">İkisini Birlikte Çal / Durdur</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. VS TUNEBAT -->
+      <section id="view-about" class="view">
+        <div class="panel">
+          <div class="panel-head"><span data-i18n="cmpFullTitle">SONICBAT VS. TUNEBAT, LALAL.AI & MOISES</span><span class="mono ok-text" data-i18n="cmpBadge">100% LİMİTSİZ</span></div>
+          <p class="helper-text" style="margin-bottom:12px;" data-i18n="aboutIntro">SonicBat, tek tek şarkı yükleyip beklenen reklamlı analiz sitelerinin ötesine geçmek için geliştirilmiş gerçek zamanlı ses ve video prodüksiyon ortamıdır.</p>
+          <table class="data-table">
+            <thead><tr><th data-i18n="cmpFeat">Özellik</th><th>Tunebat</th><th>Lalal.ai</th><th>Moises</th><th class="accent">SonicBat</th></tr></thead>
+            <tbody>
+              <tr><td data-i18n="cmpLimit">Günlük Yükleme & Reklam</td><td data-i18n="cmpAds">Kısıtlı / Reklamlı</td><td data-i18n="cmpQuota">Kotalı</td><td data-i18n="cmpQuota">Kotalı</td><td class="ok-text" data-i18n="cmpUnlim">✓ Sınırsız</td></tr>
+              <tr><td data-i18n="cmp1">Toplu Analiz & Oto-İsimlendirme</td><td data-i18n="cmpNone">Yok</td><td data-i18n="cmpNone">Yok</td><td data-i18n="cmpNone">Yok</td><td class="ok-text" data-i18n="cmpBatchOk">✓ Sınırsız + CSV</td></tr>
+              <tr><td data-i18n="cmp2">Akor, Yapı Algılama & MIDI (.mid)</td><td data-i18n="cmpNone">Yok</td><td data-i18n="cmpNone">Yok</td><td data-i18n="cmpPaidOnly">Ücretli</td><td class="ok-text" data-i18n="cmpOneClick">✓ Tek Tık</td></tr>
+              <tr><td data-i18n="cmpMaster">Auto-Master, EQ, 8D & Reverse</td><td data-i18n="cmpPaidOnly">Ücretli</td><td data-i18n="cmpNone">Yok</td><td data-i18n="cmpPaidOnly">Ücretli</td><td class="ok-text" data-i18n="cmpBuiltIn">✓ Dahili</td></tr>
+              <tr><td data-i18n="cmpCut">A-B Loop, Sample Kesici & Video→WAV</td><td data-i18n="cmpNone">Yok</td><td data-i18n="cmpNone">Yok</td><td data-i18n="cmpLimited">Sadece Loop</td><td class="ok-text" data-i18n="cmpBuiltIn">✓ Dahili</td></tr>
+              <tr><td data-i18n="cmp4">Canlı Tuner, Arkadaşlık & DM</td><td data-i18n="cmpNone">Yok</td><td data-i18n="cmpNone">Yok</td><td data-i18n="cmpNone">Yok</td><td class="ok-text" data-i18n="cmpLive">✓ Canlı</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- SAĞ PANEL: GENEL SOHBET, ARKADAŞLAR & DM -->
+    <aside class="chat-rail">
+      <div class="chat-top">
+        <div class="chat-seg">
+          <button id="chatTabLobby" class="chat-seg-btn active"><span data-i18n="lobby">Genel</span></button>
+          <button id="chatTabDm" class="chat-seg-btn"><span data-i18n="dm">DM</span><span id="dmBadge" class="unread-dot" hidden></span></button>
+        </div>
+        <button id="refreshUsersBtn" class="icon-btn" title="Yenile">↻</button>
+      </div>
+
+      <div id="dmUsersBar" class="dm-users" hidden>
+        <div class="dm-sub-tabs">
+          <button id="dmSubFriends" class="dm-sub-btn active" data-i18n="tabFriends">Arkadaşlar</button>
+          <button id="dmSubReqs" class="dm-sub-btn"><span data-i18n="tabReqs">İstekler</span><span id="reqCountBadge" class="mini-count" hidden>0</span></button>
+          <button id="dmSubAdd" class="dm-sub-btn" data-i18n="tabAdd">Ekle</button>
+        </div>
+        <div id="friendsPane" class="users-list"></div>
+        <div id="requestsPane" class="users-list" hidden></div>
+        <div id="addFriendPane" class="users-list" hidden>
+          <input id="friendSearchInput" type="text" class="search-mini" data-i18n-placeholder="searchUser" placeholder="Kullanıcı adı ara..." />
+          <div id="discoverList" class="users-list"></div>
+        </div>
+      </div>
+
+      <div id="dmActiveHeader" class="dm-active-head" hidden>
+        <div class="dm-peer-info"><div id="dmTargetAvatar" class="avatar-slot xs"></div><span id="dmTargetName">--</span></div>
+        <button id="backToUsersBtn" class="btn-ghost btn-xs" data-i18n="back">← Geri</button>
+      </div>
+
+      <div id="chatMessages" class="chat-log"></div>
+
+      <div id="chatComposerWrap" class="chat-composer">
+        <div class="chat-quick-bar">
+          <button id="pinTimeBtn" type="button" class="quick-chip" disabled>+00:00</button>
+          <button id="shareAnalysisBtn" type="button" class="quick-chip" disabled data-i18n="shareTrack">Analiz Ekle</button>
+          <button type="button" class="quick-chip react-chip" data-react="🔥">🔥</button>
+          <button type="button" class="quick-chip react-chip" data-react="🎹">🎹</button>
+        </div>
+        <form id="chatForm" class="chat-input-bar">
+          <input id="chatInput" type="text" data-i18n-placeholder="msgPlaceholder" placeholder="Mesaj yaz..." autocomplete="off" />
+          <button type="submit" class="btn-send">↑</button>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <div id="toastBox" class="toast-box"></div>
+
+  <script src="/static/app.js?v=2.0"></script>
+  <script src="/static/auth-fx.js?v=2.0"></script>
+  <script src="/static/app.js?v=2.0"></script>
+  <script src="/static/auth-fx.js?v=2.0"></script>
+  <script src="/static/tooltips.js?v=1.0"></script>
+</body>
+</body>
+</html>
